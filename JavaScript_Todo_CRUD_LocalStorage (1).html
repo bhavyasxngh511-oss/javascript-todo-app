@@ -1,0 +1,58 @@
+
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Advanced To-Do App</title>
+<style>
+:root{--p:#2563eb;--bg:#f4f4f4;--c:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Arial;background:var(--bg)}
+.container{max-width:700px;margin:40px auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.15)}
+h1{text-align:center}.top{display:flex;gap:10px}input{flex:1;padding:10px}button{padding:10px;cursor:pointer}
+ul{list-style:none;padding:0}li{display:flex;justify-content:space-between;align-items:center;background:#eef;margin:10px 0;padding:10px;border-radius:8px}
+.completed span{text-decoration:line-through;color:gray}
+.filters{display:flex;justify-content:center;gap:10px;margin:15px 0}
+.actions button{margin-left:5px}
+</style></head><body>
+<div class="container">
+<h1>To-Do List</h1>
+<div class="top"><input id="task" placeholder="Enter task"><button id="add">Add</button></div>
+<div class="filters">
+<button data-f="all">All</button>
+<button data-f="active">Active</button>
+<button data-f="completed">Completed</button>
+</div>
+<ul id="list"></ul>
+</div>
+<script>
+let tasks=JSON.parse(localStorage.getItem("tasks")||"[]"),filter="all";
+const list=document.getElementById("list");
+function save(){localStorage.setItem("tasks",JSON.stringify(tasks))}
+function render(){
+list.innerHTML="";
+tasks.filter(t=>filter==="all"||filter==="active"&&!t.done||filter==="completed"&&t.done)
+.forEach((t,i)=>{
+let li=document.createElement("li");if(t.done)li.classList.add("completed");
+li.innerHTML=`<span>${t.text}</span>
+<div class='actions'>
+<button data-a='toggle' data-i='${i}'>✓</button>
+<button data-a='edit' data-i='${i}'>✏️</button>
+<button data-a='delete' data-i='${i}'>🗑️</button>
+</div>`;
+list.appendChild(li);
+});
+}
+document.getElementById("add").onclick=()=>{
+let v=task.value.trim();if(!v)return;
+tasks.push({text:v,done:false});task.value="";save();render();
+};
+list.onclick=e=>{
+let a=e.target.dataset.a;if(!a)return;
+let i=e.target.dataset.i;
+if(a==="toggle")tasks[i].done=!tasks[i].done;
+if(a==="delete")tasks.splice(i,1);
+if(a==="edit"){let n=prompt("Edit task",tasks[i].text);if(n)tasks[i].text=n;}
+save();render();
+};
+document.querySelector(".filters").onclick=e=>{
+if(e.target.dataset.f){filter=e.target.dataset.f;render();}
+};
+render();
+</script></body></html>
